@@ -16,3 +16,15 @@ spring:
       properties:
         # Esto permite que el JSON se convierta de nuevo en tu clase DTO
         spring.json.trusted.packages: "*"
+  datasource:
+    url: jdbc:postgresql://localhost:5432/kof_battle_db
+    username: kof_battle_db
+    password: password123
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update # Esto crea las tablas solo con arrancar la app
+    show-sql: true     # Verás los comandos SQL en la consola
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect

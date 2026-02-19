@@ -1,56 +1,68 @@
-# KOF Event-Driven Engine with Apache Kafka
-Este proyecto genera procesamiento de eventos en tiempo real inspirado en **The King of Fighters**. Utiliza una arquitectura orientada a eventos (EDA) para recibir, procesar y validar movimientos de combate de forma asíncrona.
+Este proyecto es un motor de procesamiento de eventos en tiempo real inspirado en The King of Fighters. Implementa una arquitectura robusta para gestionar la persistencia y el análisis de movimientos de combate de forma asíncrona.
 
-## Tecnologías Utilizadas
+🚀 Key Features
+Ingesta Asíncrona: Procesamiento de eventos desacoplado mediante Apache Kafka.
 
-* **Java 21** & **Spring Boot 3.x**
-* **Apache Kafka** (Message Broker)
-* **Docker & Docker Compose** (Containerization)
-* **Jackson** (JSON Serialization/Deserialization)
-* **Maven** (Dependency Management)
+Persistencia Escalable: Almacenamiento de historial de combate en PostgreSQL utilizando Spring Data JPA.
 
-## Arquitectura del Sistema
+API REST: Endpoints para la ejecución de movimientos y consulta de historial.
 
-El sistema se divide en tres capas principales:
+Resiliencia: Manejo de fallos mediante grupos de consumidores y contenedores Docker.
 
-1.  **Producer (Controller):** Expone un endpoint REST para recibir los inputs de los jugadores (Personaje, Movimiento, Frame Data).
-2.  **Message Broker (Kafka):** Un topic llamado `kof-match-events` con 3 particiones que gestiona el flujo de datos.
-3.  **Consumer (Service):** Escucha el topic, procesa la lógica de combate y valida si el movimiento es un "Efecto Especial".
+Calidad de Código: Cobertura de lógica de negocio mediante Unit Testing (JUnit 5 & Mockito).
 
-## 🛠️ Configuración y Despliegue
+🛠️ Stack Tecnológico
+Java 21 & Spring Boot 3.x
 
-### 1. Levantar la Infraestructura (Docker)
-Asegúrate de tener Docker abierto y ejecuta el siguiente comando en la raíz del proyecto para levantar **Zookeeper** y **Kafka**:
+Apache Kafka (Message Broker)
 
-## bash
+PostgreSQL (Database)
+
+Docker & Docker Compose (Containerization)
+
+Spring Data JPA / Hibernate (ORM)
+
+JUnit 5 & Mockito (Testing)
+
+🏗️ Arquitectura del Sistema
+El flujo de datos sigue el patrón Producer-Consumer:
+
+Ingress (REST): Un controlador recibe el input del jugador.
+
+Broker (Kafka): El evento se publica en el tópico fighter-events.
+
+Processor (Consumer): El servicio consume el evento, aplica lógica de negocio y persiste el resultado.
+
+Query Layer: Un endpoint GET permite recuperar el historial de la base de datos en tiempo real.
+
+🛠️ Configuración y Despliegue
+1. Infraestructura con Docker
+Bash
 docker-compose up -d
+Levanta instancias de Kafka, Zookeeper y PostgreSQL totalmente configuradas.
 
-
-## Ejecutar la Aplicación
-## Lanza el proyecto desde tu IDE o mediante la terminal:
-
+2. Ejecución del Proyecto
+Bash
 mvn clean install
 mvn spring-boot:run
+🧪 Pruebas Unitarias
+Para validar la lógica de negocio sin depender de la infraestructura externa:
 
-## La aplicación estará escuchando en el puerto 8081.
+Bash
+mvn test
+🕹️ API Endpoints
+Ejecutar Movimiento (POST)
+http://localhost:8080/api/battle/execute
 
-## Cómo probar el motor (API Testing)
-## Manda un POST a la siguiente ruta para ejecutar un movimiento de Clark Still:
+Body:
 
-URL: http://localhost:8081/v1/kof/battle/execute-move
-
-## Body (JSON):
-
+JSON
 {
     "characterName": "Clark Still",
     "moveName": "Ultra Argentine Backbreaker",
     "input": "hcb x2 + AC",
-    "frameData": 5,
     "isSpecial": true
 }
 
-
-## Salida esperada en Consola:
-Plaintext
-[MATCH ENGINE] Validando: Clark Still lanzó hcb x2 + AC
-🔥 ¡EFECTO ESPECIAL ACTIVADO! 🥊
+Consultar Historial (GET)
+http://localhost:8080/api/battle-history/all
